@@ -1,0 +1,115 @@
+/* Mechanika „pary" — dopasuj układ do roku */
+
+.pary-naglowek {
+  margin: 0 0 4px;
+  font-family: var(--font-tytul);
+  outline: none;
+}
+
+.pary-licznik {
+  margin: 0 0 var(--odstep);
+  font-size: 0.95rem;
+}
+
+/* Dwie kolumny: nazwy (szersza) i lata (węższa); zostają dwie także na telefonie */
+.pary-kolumny {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--odstep);
+  align-items: start;
+}
+
+.pary-kolumna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pary-karta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.pary-rok-karta {
+  justify-content: center;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Wyłączone (już dopasowane) karty mają zostać czytelne, nie szare */
+.pary-karta:disabled {
+  opacity: 1;
+  color: var(--atrament);
+  cursor: default;
+}
+
+/* Rok dopisany pod nazwą po trafieniu */
+.pary-rok {
+  flex-basis: 100%;
+  font-weight: bold;
+}
+
+/* Znak ✓ / ✗ w prawym górnym rogu karty */
+.pary-znak {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.pary-stopka {
+  margin-top: var(--odstep);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .pary-kolumny { gap: 10px; }
+  .pary-karta {
+    padding: 6px 28px 6px 8px;
+    font-size: 0.9rem;
+  }
+  .pary-znak { right: 6px; }
+}
+
+/* Dymek z opisem układu: pojawia się po najechaniu myszą albo fokusie klawiatury.
+   Na ekranie dotykowym ten sam opis pokazuje pasek komunikatu po zaznaczeniu karty. */
+.pary-dymek {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  width: min(100%, 420px);
+  padding: 8px 12px;
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--atrament);
+  color: var(--pergamin);
+  font-family: var(--font-tekst);
+  font-size: 0.95rem;
+  font-weight: normal;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none; /* dymek nie zasłania klikania w inne karty */
+}
+
+.pary-karta:hover .pary-dymek,
+.pary-karta:focus-visible .pary-dymek {
+  display: block;
+}
+
+/* Podpowiedź, że karta ma dymek */
+.pary-kolumna:first-child .pary-karta .pary-tekst {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}

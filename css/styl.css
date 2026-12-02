@@ -1,0 +1,895 @@
+/* =====================================================================
+   WSPÓLNY STYL GRY „Misja: Sarmacja"
+   Wygląd: XVII-wieczna rycina na pergaminie.
+   Tu są zmienne kolorów i klasy wspólne dla wszystkich bram.
+
+   Sprawdzony kontrast tekstu (WCAG, wymagane co najmniej 4,5 : 1):
+     atrament  #2b1d14 na pergaminie #f3e7c9 ........ 13,3 : 1
+     atrament  na pergaminie ciemnym #e6d3a8 ......... 11,1 : 1
+     karmazyn  #8b1e1e na pergaminie ................. 7,4 : 1
+     karmazyn  na pergaminie ciemnym ................. 6,2 : 1
+     pergamin  na karmazynie (główny przycisk) ....... 7,4 : 1
+     złoto     #7a5a12 na pergaminie ................. 5,2 : 1
+     granat    #1f2f55 na pergaminie ................. 10,7 : 1
+     brąz      #5a4632 na pergaminie ................. 7,3 : 1
+     brąz      na pergaminie ciemnym ................. 6,1 : 1
+     dobrze    #2f5d2a na zielonkawym tle #e3efd6 .... 6,5 : 1
+     źle       #9b1c1c na różowawym tle #f6dcd4 ...... 6,3 : 1
+     atrament  na jasnym złocie #c9a24a .............. 6,8 : 1
+   Jasnego złota (#c9a24a) używamy tylko jako tła i ozdoby, nigdy jako
+   koloru tekstu na pergaminie.
+   ===================================================================== */
+
+:root {
+  /* Kolory z kontraktu */
+  --pergamin: #f3e7c9;
+  --pergamin-ciemny: #e6d3a8;
+  --atrament: #2b1d14;
+  --karmazyn: #8b1e1e;
+  --zloto: #7a5a12;
+  --granat: #1f2f55;
+  --dobrze: #2f5d2a;
+  --zle: #9b1c1c;
+
+  /* Kolory pomocnicze silnika */
+  --zloto-jasne: #c9a24a;
+  --braz: #5a4632;
+  --papier-jasny: #f8f0dc;
+  --papier-zloty: #efe0b8;
+  --tlo-dobrze: #e3efd6;
+  --tlo-zle: #f6dcd4;
+
+  /* Czcionki systemowe (bez pobierania z internetu) */
+  --font-tytul: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-tekst: Georgia, "Times New Roman", serif;
+
+  /* Odstępy i ramki */
+  --odstep: 16px;
+  --promien: 6px;
+  --kontur: 2px solid var(--atrament);
+}
+
+/* ---------- Podstawy ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--pergamin);
+}
+
+body {
+  margin: 0;
+  padding: var(--odstep);
+  background: var(--pergamin);
+  color: var(--atrament);
+  font-family: var(--font-tekst);
+  font-size: 1.25rem; /* 20 px — czytelne na rzutniku */
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-tytul);
+  color: var(--karmazyn);
+  line-height: 1.2;
+  margin: 0 0 var(--odstep);
+}
+
+h1 {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+}
+
+h1:focus {
+  outline: none; /* nagłówek dostaje fokus programowo, nie trzeba go obrysowywać */
+}
+
+p {
+  margin: 0 0 var(--odstep);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Widoczny fokus klawiatury na wszystkim, co klikalne */
+:focus-visible {
+  outline: 4px solid var(--granat);
+  outline-offset: 3px;
+}
+
+/* ---------- Ramka strony: podwójna linia jak na rycinie ---------- */
+
+.rama {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 36px);
+  border: 7px double var(--atrament);
+  outline: 2px solid var(--zloto-jasne);
+  outline-offset: -14px;
+  background: var(--pergamin);
+}
+
+/* Narożniki ramki: małe złote romby */
+.rama::before,
+.rama::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--zloto-jasne);
+  border: var(--kontur);
+  transform: rotate(45deg);
+}
+
+.rama::before {
+  top: -12px;
+  left: -12px;
+}
+
+.rama::after {
+  right: -12px;
+  bottom: -12px;
+}
+
+.gra {
+  display: block;
+}
+
+/* ---------- Ekrany ---------- */
+
+.ekran {
+  padding: clamp(4px, 2vw, 16px);
+}
+
+.ekran--start,
+.ekran--nagroda,
+.ekran--koniec {
+  text-align: center;
+  padding-top: clamp(16px, 5vw, 48px);
+  padding-bottom: clamp(16px, 5vw, 48px);
+}
+
+.naglowek-maly {
+  margin: 0 0 6px;
+  font-family: var(--font-tytul);
+  font-size: 1.125rem;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--zloto);
+}
+
+.tytul-gry {
+  font-size: clamp(2.4rem, 8vw, 4.4rem);
+  margin-bottom: 4px;
+}
+
+.ozdobnik {
+  margin: 0 auto var(--odstep);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--karmazyn);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 420px;
+}
+
+/* Linie po obu stronach kwiatonu ❦ */
+.ozdobnik::before,
+.ozdobnik::after {
+  content: "";
+  flex: 1;
+  border-top: 4px double var(--atrament);
+}
+
+.wstep {
+  font-size: 1.3rem;
+  max-width: 46em;
+}
+
+.ekran--start .wstep,
+.ekran--koniec .wstep,
+.ekran--nagroda .opis {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.opis {
+  max-width: 46em;
+}
+
+.polecenie {
+  font-weight: bold;
+  padding-left: 14px;
+  border-left: 5px solid var(--karmazyn);
+}
+
+/* ---------- Przyciski ---------- */
+
+.przycisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 22px;
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--pergamin-ciemny);
+  color: var(--atrament);
+  font-family: var(--font-tytul);
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+}
+
+.przycisk:hover {
+  background: var(--zloto-jasne);
+}
+
+.przycisk--glowny {
+  background: var(--karmazyn);
+  color: var(--pergamin);
+  border: 4px double var(--pergamin);
+  outline: 2px solid var(--karmazyn);
+  font-size: 1.25rem;
+  padding: 12px 28px;
+  letter-spacing: 0.03em;
+}
+
+.przycisk--glowny:hover {
+  background: var(--atrament);
+  outline-color: var(--atrament);
+}
+
+.przycisk--glowny:focus-visible {
+  outline: 4px solid var(--granat);
+  outline-offset: 3px;
+}
+
+/* Dyskretny przycisk (np. „Pomiń bramę" dla nauczyciela) */
+.przycisk--cichy {
+  background: transparent;
+  border-color: transparent;
+  color: var(--braz);
+  font-family: var(--font-tekst);
+  font-size: 1.125rem;
+  font-weight: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.przycisk--cichy:hover {
+  background: var(--papier-zloty);
+  color: var(--atrament);
+}
+
+.akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: calc(var(--odstep) * 1.5);
+}
+
+.akcje--srodek {
+  justify-content: center;
+}
+
+/* „Pomiń bramę" odsunięty na prawo, żeby nie kusił */
+.akcje .przycisk--cichy {
+  margin-left: auto;
+}
+
+/* ---------- Karty (klikalne kafle w zadaniach) ---------- */
+
+.karta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+  color: var(--atrament);
+  font-family: var(--font-tekst);
+  font-size: 1.2rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.karta:hover {
+  background: var(--papier-zloty);
+}
+
+.karta--zaznaczona {
+  border: 4px double var(--granat);
+  background: #e4e7ef; /* atrament na tym tle: ponad 12 : 1 */
+}
+
+.karta--dobrze {
+  border: 3px solid var(--dobrze);
+  background: var(--tlo-dobrze);
+  color: var(--dobrze);
+  font-weight: bold;
+}
+
+.karta--zle {
+  border: 3px dashed var(--zle); /* linia przerywana: widać błąd także bez koloru */
+  background: var(--tlo-zle);
+  color: var(--zle);
+}
+
+.karta--dobrze:hover {
+  background: var(--tlo-dobrze);
+}
+
+.karta--zle:hover {
+  background: var(--tlo-zle);
+}
+
+/* Karta nieaktywna: wygaszona, ale tekst nadal czytelny (brąz na ciemnym pergaminie 6,1 : 1) */
+.karta--zuzyta,
+.karta--zuzyta:hover {
+  background: var(--pergamin-ciemny);
+  color: var(--braz);
+  border-style: dotted;
+  border-color: var(--braz);
+  cursor: default;
+}
+
+/* Siatka kart: same się układają w kolumny */
+.siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--odstep);
+}
+
+/* Tekst tylko dla czytników ekranu */
+.ukryte-wizualnie {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Pasek komunikatu ---------- */
+
+.komunikat {
+  margin: var(--odstep) 0;
+  padding: 12px 16px;
+  border: var(--kontur);
+  border-left-width: 8px;
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+  font-weight: bold;
+}
+
+.komunikat[hidden] {
+  display: none;
+}
+
+.komunikat--dobrze {
+  border-color: var(--dobrze);
+  background: var(--tlo-dobrze);
+  color: var(--dobrze);
+}
+
+.komunikat--zle {
+  border-color: var(--zle);
+  border-style: dashed;
+  border-left-style: solid;
+  background: var(--tlo-zle);
+  color: var(--zle);
+}
+
+.komunikat--info {
+  border-color: var(--zloto);
+  color: var(--atrament);
+}
+
+/* ---------- Podpowiedź ---------- */
+
+.podpowiedz {
+  margin-top: var(--odstep);
+  padding: 14px 18px;
+  border: 2px dashed var(--zloto);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+}
+
+.podpowiedz strong {
+  color: var(--karmazyn);
+}
+
+/* ---------- Brama w budowie ---------- */
+
+.budowa {
+  padding: 24px;
+  text-align: center;
+  border: 3px dashed var(--braz);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+}
+
+.budowa-tytul {
+  font-family: var(--font-tytul);
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--karmazyn);
+}
+
+/* ---------- Zadanie (miejsce dla mechaniki) ---------- */
+
+.zadanie {
+  margin-top: var(--odstep);
+  padding: clamp(10px, 2.5vw, 22px);
+  border: 4px double var(--atrament);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+}
+
+/* ---------- Pasek zebranych sylab ---------- */
+
+.sylaby {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: var(--odstep) 0;
+  padding: 10px 14px;
+  border-top: 4px double var(--atrament);
+  border-bottom: 4px double var(--atrament);
+}
+
+.ekran--nagroda .sylaby,
+.ekran--haslo .sylaby {
+  justify-content: center;
+}
+
+.sylaby-tytul {
+  margin: 0;
+  font-family: var(--font-tytul);
+  font-weight: bold;
+}
+
+.sylaby-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sylaba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 84px;
+  padding: 4px 10px 6px;
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+}
+
+.sylaba-numer {
+  font-size: 1.125rem;
+  color: var(--braz);
+  line-height: 1.2;
+}
+
+.sylaba-tekst {
+  font-family: var(--font-tytul);
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--karmazyn);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.sylaba--brak {
+  border-style: dashed;
+  border-color: var(--braz);
+  background: transparent;
+}
+
+.sylaba--brak .sylaba-tekst {
+  color: var(--braz);
+}
+
+/* ---------- Korytarz: bramy w kształcie łuku ---------- */
+
+.korytarz {
+  display: grid;
+  /* 6 bram w rzędzie na dużym ekranie, 3 na średnim, 2 na telefonie */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 16px);
+  margin: calc(var(--odstep) * 1.5) 0 0;
+  padding: 0 0 14px;
+  list-style: none;
+  /* „posadzka" pod bramami */
+  border-bottom: 6px double var(--atrament);
+}
+
+.korytarz-miejsce {
+  display: flex;
+}
+
+.brama {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 250px;
+  padding: 18px 14px 14px;
+  border: 7px double var(--atrament);
+  border-bottom-width: 4px;
+  /* łuk: poziomo pół szerokości, pionowo ok. 1/4 wysokości */
+  border-radius: 50% 50% var(--promien) var(--promien) / 28% 28% var(--promien) var(--promien);
+  background: var(--pergamin-ciemny);
+  color: var(--atrament);
+  font-family: var(--font-tytul);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Wewnętrzna złota linia łuku */
+.brama::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid var(--zloto-jasne);
+  border-bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.brama:hover {
+  background: var(--papier-zloty);
+}
+
+.brama:focus-visible {
+  outline-offset: 4px;
+}
+
+.brama-ozdoba {
+  display: block;
+  width: 78%;
+  max-width: 120px;
+  margin-top: 6px;
+}
+
+.brama-ozdoba svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brama-numer {
+  font-size: 2.6rem;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--karmazyn);
+}
+
+.brama-tytul {
+  font-size: 1rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  font-weight: bold;
+  line-height: 1.25;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.brama-sylaba {
+  padding: 0 10px;
+  border-top: 2px solid var(--atrament);
+  border-bottom: 2px solid var(--atrament);
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  color: var(--karmazyn);
+}
+
+.brama-stan {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 6px;
+  border: var(--kontur);
+  border-radius: 12px;
+  white-space: normal;
+  background: var(--papier-jasny);
+  font-family: var(--font-tekst);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* Stany bram: zawsze kolor + słowo/znak w etykiecie */
+.brama--ukonczona {
+  background: var(--tlo-dobrze);
+}
+
+.brama--ukonczona:hover {
+  background: #d4e6c3; /* atrament: ok. 12 : 1 */
+}
+
+.brama--ukonczona .brama-stan {
+  border-color: var(--dobrze);
+  background: var(--tlo-dobrze);
+  color: var(--dobrze);
+  font-weight: bold;
+}
+
+.brama--pominieta .brama-stan {
+  border-style: dashed;
+  color: var(--braz);
+  font-style: italic;
+}
+
+.brama--zablokowana {
+  border-style: double;
+  border-color: var(--braz);
+  cursor: not-allowed;
+}
+
+.brama--zablokowana,
+.brama--zablokowana:hover {
+  background: var(--pergamin-ciemny);
+}
+
+.brama--zablokowana .brama-numer,
+.brama--zablokowana .brama-tytul {
+  color: var(--braz);
+}
+
+.brama--zablokowana .brama-stan {
+  border-style: dashed;
+  border-color: var(--braz);
+  color: var(--braz);
+}
+
+/* Brama finałowa: karmazynowa ramka */
+.brama--final {
+  border-color: var(--karmazyn);
+}
+
+.brama--final.brama--zablokowana {
+  border-color: var(--braz);
+}
+
+/* ---------- Nagroda ---------- */
+
+.nagroda-sylaba {
+  display: inline-block;
+  margin: 8px 0 0 6px;
+  padding: 2px 22px;
+  border: 6px double var(--zloto);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+  font-size: 1.5em;
+  letter-spacing: 0.08em;
+  font-variant: normal;
+}
+
+/* ---------- Hasło ---------- */
+
+.haslo-formularz {
+  max-width: 640px;
+  margin: calc(var(--odstep) * 1.5) auto 0;
+}
+
+.haslo-etykieta {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-tytul);
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+
+.haslo-wiersz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.haslo-pole {
+  flex: 1 1 240px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 4px double var(--atrament);
+  border-radius: var(--promien);
+  background: var(--papier-jasny);
+  color: var(--atrament);
+  font-family: var(--font-tytul);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Czerwona ramka z brakami w treści ---------- */
+
+.braki {
+  max-width: 1100px;
+  margin: 0 auto var(--odstep);
+  padding: 14px 20px;
+  border: 4px solid var(--zle);
+  border-radius: var(--promien);
+  background: var(--tlo-zle);
+  color: var(--atrament);
+}
+
+.braki[hidden] {
+  display: none;
+}
+
+.braki-tytul {
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: var(--zle);
+}
+
+.braki ul {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+/* =====================================================================
+   MECHANIKA „DIALOG" (bramy 1 i 6) — dymki rozmowy
+   ===================================================================== */
+
+.dialog-rozmowa {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: calc(var(--odstep) * 1.5);
+}
+
+.dialog-dymek {
+  position: relative;
+  max-width: min(36em, 88%);
+  padding: 10px 16px 12px;
+  border: var(--kontur);
+  border-radius: 16px;
+}
+
+.dialog-dymek p {
+  margin: 0;
+}
+
+/* Rozmówca mówi z lewej */
+.dialog-dymek--rozmowca {
+  align-self: flex-start;
+  background: var(--pergamin);
+  border-bottom-left-radius: 2px;
+}
+
+/* Druga osoba (Mikołaj) mówi z prawej */
+.dialog-dymek--gracz {
+  align-self: flex-end;
+  background: var(--papier-zloty);
+  border-bottom-right-radius: 2px;
+}
+
+.dialog-kto {
+  font-family: var(--font-tytul);
+  font-size: 1.125rem;
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--karmazyn);
+}
+
+.dialog-instrukcja {
+  font-family: var(--font-tytul);
+  font-weight: bold;
+}
+
+.dialog-znak {
+  flex: 0 0 auto;
+  min-width: 1.2em;
+  font-size: 1.4rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.dialog-dalej {
+  margin-top: var(--odstep);
+}
+
+/* ---------- Średnie ekrany (tablet, wąskie okno) ---------- */
+
+@media (max-width: 900px) {
+  .korytarz {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Małe ekrany (telefon) ---------- */
+
+@media (max-width: 520px) {
+  body {
+    padding: 12px 8px;
+    font-size: 1.15rem; /* ok. 18 px */
+  }
+
+  .korytarz {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rama {
+    padding: 12px 10px;
+  }
+
+  .korytarz {
+    gap: 8px;
+  }
+
+  .brama {
+    min-height: 220px;
+    padding: 14px 4px 10px;
+    border-width: 5px;
+  }
+
+  .brama-stan {
+    padding: 2px 4px;
+    white-space: normal;
+  }
+
+  .sylaba {
+    min-width: 0;
+    padding: 2px 8px 4px;
+  }
+
+  .akcje .przycisk--cichy {
+    margin-left: 0;
+  }
+
+  .dialog-dymek {
+    max-width: 94%;
+  }
+}
+
+/* Ukryty przycisk (np. „Pomiń bramę" przed trzecią pomyłką).
+   Potrzebne, bo .przycisk ma display: inline-flex, które nadpisuje [hidden]. */
+.przycisk[hidden] {
+  display: none;
+}
+
+/* Przycisk „Odbierz sylabę" pod rozwiązanym zadaniem */
+.odbior {
+  margin-top: calc(var(--odstep) * 1.5);
+}
+
+/* Informacja o pominiętych bramach na ekranie końcowym */
+.pominiete-info {
+  text-align: center;
+  font-style: italic;
+}

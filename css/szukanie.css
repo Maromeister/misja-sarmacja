@@ -1,0 +1,107 @@
+/* =====================================================================
+   BRAMA 5 — szukanie anachronizmów na obrazie.
+   Wszystkie klasy zaczynają się od .szukanie-
+   ===================================================================== */
+
+.szukanie-licznik {
+  margin: 0 0 var(--odstep);
+  font-family: var(--font-tytul);
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--atrament);
+}
+
+/* Ramka wokół obrazu. Na wąskim ekranie obraz się nie zmniejsza
+   poniżej 720 px, tylko można go przesuwać w bok. */
+.szukanie-ramka {
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--pergamin-ciemny);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.szukanie-scena svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+/* Ten sam kursor na całym obrazie — żeby nie zdradzać, gdzie są przedmioty. */
+.szukanie-scena svg,
+.szukanie-scena svg * {
+  cursor: pointer;
+}
+
+/* Brak efektu po najechaniu myszą. Tylko ramka dla klawiatury. */
+.szukanie-cel {
+  outline: none;
+}
+
+.szukanie-cel:focus-visible .szukanie-pole {
+  stroke: var(--granat);
+  stroke-width: 4;
+  stroke-dasharray: 8 5;
+}
+
+/* Znaczki rysowane po kliknięciu. Nie przechwytują kliknięć. */
+.szukanie-znaczki {
+  pointer-events: none;
+}
+
+.szukanie-kolko-cien {
+  fill: none;
+  stroke: var(--atrament);
+  stroke-width: 9;
+}
+
+.szukanie-kolko-dobrze {
+  fill: none;
+  stroke: var(--zloto);
+  stroke-width: 5;
+}
+
+.szukanie-odznaka {
+  fill: var(--zloto);
+  stroke: var(--atrament);
+  stroke-width: 3;
+}
+
+.szukanie-ptaszek {
+  fill: var(--atrament);
+  font-family: var(--font-tekst);
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.szukanie-kolko-zmylka {
+  fill: none;
+  stroke: #6f675c;
+  stroke-width: 4;
+  stroke-dasharray: 9 7;
+}
+
+.szukanie-naglowek-listy {
+  margin: var(--odstep) 0 0.25rem;
+  font-family: var(--font-tytul);
+  font-weight: bold;
+}
+
+.szukanie-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+}
+
+.szukanie-lista li {
+  padding: 0.35rem 0.75rem;
+  border: var(--kontur);
+  border-radius: var(--promien);
+  background: var(--pergamin);
+  font-family: var(--font-tekst);
+}

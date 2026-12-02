@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Misja: Sarmacja</title>
+  <!-- Style: najpierw wspólny, potem style poszczególnych mechanik -->
+  <link rel="stylesheet" href="css/styl.css">
+  <link rel="stylesheet" href="css/pary.css">
+  <link rel="stylesheet" href="css/cechy.css">
+  <link rel="stylesheet" href="css/kompletowanie.css">
+  <link rel="stylesheet" href="css/szukanie.css">
+</head>
+<body>
+  <!-- Czerwona ramka z brakami w treści (pokazuje ją silnik, gdy coś jest nie tak) -->
+  <div id="braki" class="braki" role="alert" hidden></div>
+
+  <div class="rama">
+    <!-- Tutaj silnik rysuje kolejne ekrany gry -->
+    <main id="gra" class="gra">
+      <noscript>
+        <p>Ta gra potrzebuje włączonego JavaScriptu w przeglądarce.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <!-- Skrypty: treść, grafiki, mechaniki, a na końcu silnik -->
+  <script src="js/tresc/bramy.js"></script>
+  <script src="js/grafika/budowle.js"></script>
+  <script src="js/grafika/husarz.js"></script>
+  <script src="js/grafika/scena.js"></script>
+  <script src="js/mechaniki/dialog.js"></script>
+  <script src="js/mechaniki/pary.js"></script>
+  <script src="js/mechaniki/cechy.js"></script>
+  <script src="js/mechaniki/kompletowanie.js"></script>
+  <script src="js/mechaniki/szukanie.js"></script>
+  <script src="js/silnik.js"></script>
+</body>
+</html>
