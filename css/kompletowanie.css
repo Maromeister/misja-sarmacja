@@ -1,0 +1,108 @@
+/* =====================================================================
+   Mechanika "kompletowanie": husarz po lewej, kafelki z przedmiotami
+   po prawej. Na wąskim ekranie jedna kolumna (husarz nad kafelkami).
+   ===================================================================== */
+
+/* Elementy uzbrojenia na rysunku husarza są domyślnie ukryte.
+   Mechanika dodaje klasę --zalozony, gdy gracz "założy" przedmiot. */
+.husarz-element {
+  display: none;
+}
+.husarz-element.husarz-element--zalozony {
+  display: inline;
+}
+
+/* Układ dwóch kolumn */
+.kompletowanie-uklad {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) 3fr;
+  gap: var(--odstep);
+  align-items: start;
+}
+
+/* Rama z husarzem */
+.kompletowanie-postac {
+  background: var(--pergamin-ciemny);
+  border: var(--kontur);
+  border-radius: var(--promien);
+  padding: 8px;
+  position: sticky;
+  top: 8px;
+}
+.kompletowanie-postac svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+
+.kompletowanie-prawa {
+  min-width: 0;
+}
+
+/* Siatka kafelków: węższe kolumny niż domyślne 180 px */
+.kompletowanie-siatka {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+/* Pojedynczy kafelek: znak w rogu, ikona, nazwa, opis */
+.kompletowanie-karta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.kompletowanie-ikona {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.kompletowanie-ikona svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kompletowanie-nazwa {
+  font-weight: bold;
+}
+.kompletowanie-znak {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.kompletowanie-opis-kafla {
+  font-size: 0.85rem;
+  line-height: 1.3;
+  font-weight: normal;
+}
+.kompletowanie-opis-kafla:empty {
+  display: none;
+}
+
+.kompletowanie-licznik {
+  margin: var(--odstep) 0 4px;
+  font-weight: bold;
+}
+.kompletowanie-info {
+  min-height: 2.6em;
+  margin: 0 0 var(--odstep);
+}
+
+/* Wąski ekran: jedna kolumna, husarz nie za duży */
+@media (max-width: 720px) {
+  .kompletowanie-uklad {
+    grid-template-columns: 1fr;
+  }
+  .kompletowanie-postac {
+    max-width: 320px;
+    margin: 0 auto;
+    position: static;
+  }
+}

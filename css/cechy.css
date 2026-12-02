@@ -1,0 +1,119 @@
+/* Mechanika „cechy" — budowle i cechy baroku */
+
+.cechy-krok {
+  margin-bottom: calc(var(--odstep) * 1.5);
+}
+
+.cechy-pytanie {
+  margin: 0 0 var(--odstep);
+  font-family: var(--font-tytul);
+  outline: none;
+}
+
+/* Krok 1: trzy duże karty z rysunkami */
+.cechy-budowle {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.cechy-budowla {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  min-height: 44px;
+  text-align: center;
+}
+
+.cechy-rysunek {
+  display: block;
+  width: 100%;
+}
+
+.cechy-rysunek svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cechy-nazwa {
+  font-weight: bold;
+}
+
+/* Wyłączone karty zostają czytelne */
+.cechy-budowla:disabled,
+.cechy-cecha:disabled {
+  opacity: 1;
+  color: var(--atrament);
+  cursor: default;
+}
+
+.cechy-budowla.karta--zuzyta {
+  opacity: 0.55;
+}
+
+/* Znak ✓ / ✗ */
+.cechy-budowla .cechy-znak {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 1.6rem;
+  font-weight: bold;
+  line-height: 1;
+  background: var(--pergamin);
+  border: 2px solid var(--atrament);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Krok 2: cechy jako przełączane karty */
+.cechy-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: var(--odstep);
+}
+
+.cechy-cecha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 2px 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.cechy-cecha .cechy-znak {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-weight: bold;
+}
+
+.cechy-tekst {
+  font-weight: bold;
+}
+
+.cechy-komentarz {
+  grid-column: 2;
+  font-size: 0.92rem;
+  font-weight: normal;
+}
+
+.cechy-wynik {
+  margin: var(--odstep) 0 0;
+  min-height: 1.4em;
+}
+
+.cechy-sprawdz {
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .cechy-lista { grid-template-columns: 1fr; }
+}
