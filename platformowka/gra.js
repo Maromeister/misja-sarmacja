@@ -88,7 +88,7 @@ function trescPoziomu(nr) {
     L.quiz = [{ pytanie: s.pytanie, odpowiedzi: [s.odpowiedz, ...zmylki], poprawna: 0, komentarz: dobra ? dobra.opis : '' }];
   } else if (b.typ === 'pary') {
     // z podpowiedzi bramy bierzemy listę władców, bez zdania o najeżdżaniu myszą (to dotyczy gry głównej)
-    const wladcy = b.podpowiedz.split(/(?<=\.)\s+(?=Najedź)/)[0];
+    const wladcy = b.podpowiedz.split(' Najedź')[0].trim();
     const wszystkie = [];
     b.dane.rundy.forEach(r => r.pary.forEach(p => wszystkie.push({ ...p, runda: r.nazwa })));
     wszystkie.sort((a, c) => a.rok - c.rok);
@@ -97,7 +97,8 @@ function trescPoziomu(nr) {
     const pytane = new Set();
     L.quiz = b.dane.rundy.map(r => {
       const p = r.pary[Math.floor(Math.random() * r.pary.length)]; pytane.add(p.nazwa);
-      const inne = tasuj(wszystkie.filter(q => q.rok !== p.rok && Math.abs(q.rok - p.rok) <= 20)).slice(0, 2).map(q => String(q.rok));
+      const lata = [...new Set(wszystkie.map(q => q.rok))];
+      const inne = tasuj(lata.filter(rk => rk !== p.rok && Math.abs(rk - p.rok) <= 20)).slice(0, 2).map(String);
       return { pytanie: 'Który rok pasuje do układu „' + p.nazwa + '”?', odpowiedzi: [String(p.rok), ...inne], poprawna: 0,
         komentarz: 'Tak, ' + p.rok + '. ' + p.opis, podpowiedz: 'Co w nim ustalono: ' + p.opis + ' ' + wladcy };
     });
@@ -166,7 +167,7 @@ function generuj(nr, ileSlotow, ileMiejsc, wagaGesi) {
       sloty.push({ k: k0 + 5, g: g - 3, pomost: true }); sloty.push({ k: k0 + 9, g }); miejsca.push({ k: k0 + 1, g });
       for (let i = 0; i < 3; i++) monety.push({ x: (k0 + 4 + i) * T, y: (g - 4.5) * T });
     } else if (typ === 'filary') {
-      dziura(2); lukMonet(k0, 2, g); ziemia(2, g); dziura(2); lukMonet(k0 + 4, 2, g); ziemia(6, g);
+      dziura(2); lukMonet(k0, 2, g); ziemia(3, g); dziura(2); lukMonet(k0 + 5, 2, g); ziemia(6, g);
       sloty.push({ k: k - 2.5, g }); miejsca.push({ k: k - 5, g });
     } else {
       ziemia(11, g); gesi.push({ x0: (k0 + 1) * T, x1: (k0 + 10) * T, g });
@@ -288,7 +289,7 @@ const klaw = { lewo: false, prawo: false, skok: false };
 let skokWcisniety = false;
 const MAPA = { ArrowLeft: 'lewo', KeyA: 'lewo', ArrowRight: 'prawo', KeyD: 'prawo', ArrowUp: 'skok', KeyW: 'skok', Space: 'skok' };
 addEventListener('keydown', e => {
-  if (stan !== 'gra') return;
+  if (stan !== 'gra') { if (e.code === 'Escape' && menuZGry) { e.preventDefault(); zamknij(); } return; }
   if (e.code === 'Escape') { pokazMenu(true); return; }
   if (e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); zglos(); return; }
   const a = MAPA[e.code]; if (!a) return;
@@ -305,7 +306,7 @@ document.querySelectorAll('#dotyk button').forEach(b => {
   b.addEventListener('pointerdown', wl); b.addEventListener('pointerup', wy);
   b.addEventListener('pointercancel', wy); b.addEventListener('pointerleave', wy);
 });
-$('menuBtn').addEventListener('click', () => pokazMenu(stan === 'gra'));
+$('menuBtn').addEventListener('click', () => { if (menuZGry) zamknij(); else pokazMenu(stan === 'gra'); });
 
 // =====================================================================
 // AKTUALIZACJA ŚWIATA (60 razy na sekundę)
@@ -332,12 +333,12 @@ function aktualizuj() {
   if (bh && !bh.otwarta && p.x + p.w > bh.x + 10) { p.x = bh.x + 10 - p.w; p.vx = 0; }
 
   // Upadek w przepaść
-  if (p.y > ROWS * T + 40) { pokazToast('Ups, przepaść! Wracasz do ostatniej flagi.', false, 2000); odrodz(); return; }
+  if (p.y > ROWS * T + 40) { pokazToast('Ups, przepaść! Wracasz do ostatniej flagi.', false, 1800, true); odrodz(); return; }
 
   // Przedmioty
   for (const m of P.mon) if (!m.zebrana && nachodzi(p, m)) {
     m.zebrana = true; postep.dukaty++; P.monetyPoz++;
-    if (P.monetyPoz % 15 === 0 && P.serca < 3) { P.serca++; pokazToast('15 dukatów: odzyskujesz serce!', true, 2000); }
+    if (P.monetyPoz >= 15 && !P.serceZDukatow && P.serca < 3) { P.serceZDukatow = true; P.serca++; pokazToast('15 dukatów: odzyskujesz serce (raz na bramę)!', true, 2000); }
   }
 
   // Gęsi
@@ -346,22 +347,23 @@ function aktualizuj() {
     g.x += g.vx; g.faza += 0.15;
     if (g.x < g.x0 || g.x > g.x1) { g.vx *= -1; g.x = ogranicz(g.x, g.x0, g.x1); }
     if (nachodzi(p, g)) {
-      if (p.vy > 0 && p.y + p.h - p.vy <= g.y + 10) { g.ucieka = 1; g.vy = -2; g.vx = p.kier; p.vy = -8; pokazToast('Gęś spłoszona!', true, 1200); }
-      else if (!p.nietyk) { p.nietyk = 40; p.vx = (p.x < g.x ? -7 : 7); p.vy = -6; pokazToast('Gęś cię odepchnęła! Wskocz jej na grzbiet.', false, 1500); }
+      if (p.vy > 0 && p.y + p.h - p.vy <= g.y + 10) { g.ucieka = 1; g.vy = -2; g.vx = p.kier; p.vy = -8; pokazToast('Gęś spłoszona!', true, 1200, true); }
+      else if (!p.nietyk) { p.nietyk = 40; p.vx = (p.x < g.x ? -7 : 7); p.vy = -6; pokazToast('Gęś cię odepchnęła! Wskocz jej na grzbiet.', false, 1800, true); }
     }
   }
 
   // Flaga
-  for (const f of P.flagi) if (!f.aktywna && Math.abs(p.x + p.w / 2 - f.x) < 24) { f.aktywna = true; pokazToast('Punkt kontrolny: tu wrócisz po upadku.', true, 1800); }
+  for (const f of P.flagi) if (!f.aktywna && Math.abs(p.x + p.w / 2 - f.x) < 24) { f.aktywna = true; pokazToast('Punkt kontrolny: tu wrócisz po upadku.', true, 1500, true); }
 
   // Tablice: tekst pokazuje się, gdy stoisz obok
   let tabl = null;
   for (const t of P.tabl) if (Math.abs(p.x + p.w / 2 - (t.x + 20)) < 46) tabl = t;
   if (tabl !== P.tablicaObok) P.czytanie = 0;
   P.tablicaObok = tabl;
-  if (tabl && !tabl.przeczytana && P.licznik === 'Tablice' && ++P.czytanie > 120) { tabl.przeczytana = true; P.zebrane++; }
   P.obok = null;
   for (const o of P.obj) if (!o.stan && Math.abs(p.x + p.w / 2 - o.x) < 56) P.obok = o;
+  // licznik rośnie tylko wtedy, gdy pasek naprawdę pokazuje tekst tej tablicy (zob. odswiezPasek)
+  if (tabl && !tabl.przeczytana && P.licznik === 'Tablice' && !(P.obok && P.decyzja) && ++P.czytanie > 120) { tabl.przeczytana = true; P.zebrane++; }
   odswiezPasek();
 
   // Rozmówca, brama hasła, brama końcowa
@@ -786,26 +788,29 @@ function okno(html) {
   stan = 'okno'; klaw.lewo = klaw.prawo = klaw.skok = false;
   karta.innerHTML = html; nakladka.hidden = false; otwarto = performance.now();
   // fokus nigdy na odpowiedzi: trzymana spacja z gry nie może jej „kliknąć”
-  const f = karta.querySelector('.lista button:not(:disabled), .btn'); if (f) f.focus({ preventScroll: true });
+  const f = karta.querySelector('#wroc') || karta.querySelector('.btn') || karta.querySelector('.lista button:not(:disabled)');
+  if (f) f.focus({ preventScroll: true });
+  menuZGry = false; $('menuBtn').disabled = true;   // pod oknem (pytanie, rozmowa) menu nie przerywa gry
 }
 // Przez 400 ms po otwarciu okna ignorujemy „kliknięcia” z klawiatury (autopowtarzanie spacji/Enter z gry)
 let otwarto = 0;
 karta.addEventListener('click', e => { if (e.detail === 0 && performance.now() - otwarto < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-function zamknij() { nakladka.hidden = true; stan = 'gra'; }
+let menuZGry = false;
+function zamknij() { nakladka.hidden = true; stan = 'gra'; menuZGry = false; $('menuBtn').disabled = false; }
 const przycisk = (id, tekst, jasny) => `<button type="button" class="btn${jasny ? ' jasny' : ''}" id="${id}">${esc(tekst)}</button>`;
 const naKlik = (id, f) => { const e = $(id); if (e) e.addEventListener('click', f); };
 
-// Pasek pod planszą: komunikat (np. komentarz do przedmiotu) > rzecz obok gracza > tablica > polecenie poziomu.
+// Pasek pod planszą: rzecz obok gracza > nieprzeczytana tablica > komunikat > tablica > polecenie poziomu.
 // Nic nie zasłania pola gry.
 let komunikat = null, ostatniPasek = '';
-function pokazToast(tekst, ok, ms) { ms = Math.max(ms || 0, 3000 + tekst.length * 45); komunikat = { tekst, ok, do: performance.now() + ms }; odswiezPasek(); }
+function pokazToast(tekst, ok, ms, krotki) { ms = krotki ? ms : Math.max(ms || 0, 3000 + tekst.length * 45); komunikat = { tekst, ok, do: performance.now() + ms }; odswiezPasek(); }
 function odswiezPasek() {
   if (!P) return;
   let klasa = 'pasek', html;
   if (komunikat && performance.now() > komunikat.do) komunikat = null;
-  if (komunikat) { klasa += komunikat.ok ? ' ok' : ' nie'; html = esc(komunikat.tekst); }
-  else if (P.obok && P.decyzja) html = '<b>Przed tobą: ' + esc(P.obok.nazwa) + '.</b> ' + esc(P.decyzja[0]) + ' <button type="button" class="btn male-btn" data-zglos>' + esc(P.decyzja[1]) + '</button>';
+  if (P.obok && P.decyzja) html = '<b>Przed tobą: ' + esc(P.obok.nazwa) + '.</b> ' + esc(P.decyzja[0]) + ' <button type="button" class="btn male-btn" data-zglos>' + esc(P.decyzja[1]) + '</button>';
   else if (P.tablicaObok && P.licznik === 'Tablice' && !P.tablicaObok.przeczytana) html = '<b>' + esc(P.tablicaObok.tytul) + '</b> <i>(czytasz…)</i><br>' + esc(P.tablicaObok.tekst);
+  else if (komunikat) { klasa += komunikat.ok ? ' ok' : ' nie'; html = esc(komunikat.tekst); }
   else if (P.tablicaObok) html = '<b>' + esc(P.tablicaObok.tytul) + '</b><br>' + esc(P.tablicaObok.tekst);
   else { klasa += ' cichy'; html = esc(P.polecenie); }
   const klucz = klasa + html;
@@ -828,6 +833,7 @@ function pokazMenu(zGry) {
     <div class="lista">${BRAMY.map((b, i) => { const nr = i + 1, ok = postep.ukonczone.includes(nr);
       return `<button type="button" data-nr="${nr}" class="${ok ? 'gotowa' : ''}" ${odblokowany(nr) ? '' : 'disabled'}><b>Brama ${RZYM[i]}</b> · ${esc(b.tytul.replace(/^Brama finałowa: /, ''))}${ok ? ' – przebyta' + (postep.ocena && postep.ocena[nr] ? ', pieczęcie: ' + postep.ocena[nr] + '/3' : '') : odblokowany(nr) ? '' : ' – zamknięta'}</button>`; }).join('')}</div>
     <div class="akcje">${zGry ? przycisk('wroc', 'Wróć do gry') : ''}${nast ? przycisk('graj', postep.ukonczone.length ? 'Graj dalej: Brama ' + RZYM[nast - 1] : 'Zaczynamy!') : ''}${postep.ukonczone.length ? przycisk('reset', 'Zacznij od nowa', true) : ''}</div>`);
+  menuZGry = !!zGry; $('menuBtn').disabled = false;
   karta.querySelectorAll('.lista button').forEach(b => b.addEventListener('click', () => startPoziomu(+b.dataset.nr)));
   naKlik('wroc', zamknij);
   naKlik('graj', () => startPoziomu(nast));
