@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misja: Sarmacja – wyprawa</title>
+<style>
+/* VOICE: szkolna przygoda, ciepła i czytelna, bez infantylizmu.
+   IDEA: rycina w podwójnej ramie, jak w grze-matce; scena gry to obraz w tej ramie.
+   PICTURE: sama gra, ręcznie rysowana kodem na canvasie.
+   COLOUR and TYPE: pergamin, atrament, karmazyn, złoto; Palatino/Georgia jak w oryginale (bez zewnętrznych fontów, działa offline).
+   LAYOUT: tytuł, scena 16:9, krótka instrukcja pod spodem; na telefonie przyciski dotykowe na scenie. */
+:root{--pergamin:#f3e7c9;--pergamin-c:#e6d3a8;--atrament:#2b1d14;--karmazyn:#8b1e1e;--zloto:#c9a24a;--granat:#1f2f55;--dobrze:#2f5d2a;--zle:#9b1c1c;
+  --f-tytul:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--f-tekst:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#3a1414;color:var(--atrament);font:16px/1.5 var(--f-tekst);overflow-x:clip}
+.strona{max-width:1040px;margin:0 auto;padding:clamp(8px,2vw,20px)}
+.rama{background:var(--pergamin);border:7px double var(--atrament);outline:2px solid var(--zloto);outline-offset:3px;padding:clamp(8px,1.6vw,18px)}
+h1{font-family:var(--f-tytul);font-variant:small-caps;color:var(--karmazyn);font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1 small{display:block;font-size:.5em;color:var(--atrament);font-variant:normal;font-style:italic}
+.scena{width:100%;border:3px solid var(--atrament);background:var(--atrament)}
+.plansza{position:relative;width:100%;aspect-ratio:16/9;background:#1b0f0a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.plansza canvas{display:block;width:100%;height:100%}
+.pasek{min-height:4.4em;padding:6px 12px;background:#fbf5e4;border-top:3px solid var(--atrament);border-left:8px solid #8a7350;font-size:clamp(13px,1.6vw,16px);line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.pasek b{color:var(--karmazyn)}.pasek.cichy{color:#5a4632;font-style:italic}
+.pasek.ok{border-left-color:var(--dobrze);background:#e9f3df}.pasek.nie{border-left-color:var(--zle);background:#f8e2dc}
+.male-btn{min-height:40px;padding:4px 12px;font-size:15px}
+.notatki{margin:8px 0;padding-left:1.2em;font-size:clamp(14px,1.7vw,16px)}.notatki li{margin:.3em 0}
+.podp{background:#efe0b8;border-left:4px solid var(--zloto);padding:6px 10px}
+.nakladka{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(30,12,8,.55);padding:2.5%}
+.nakladka[hidden]{display:none}
+.karta{background:var(--pergamin);border:5px double var(--atrament);outline:2px solid var(--zloto);max-width:660px;width:100%;max-height:100%;overflow:auto;padding:clamp(10px,2.4vw,26px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.karta h2{font-family:var(--f-tytul);font-variant:small-caps;color:var(--karmazyn);font-size:clamp(19px,2.8vw,30px);line-height:1.1;margin:0 0 .35em;text-wrap:balance}
+.karta p{margin:.45em 0;font-size:clamp(14px,1.75vw,17px)}
+.karta .kto{font-weight:700;color:var(--karmazyn);margin-bottom:0}
+.karta .male{font-size:clamp(13px,1.5vw,15px);color:#5a4632}
+.akcje{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-weight:700;font-size:clamp(14px,1.7vw,17px);min-height:44px;padding:8px 18px;border:2px solid var(--atrament);border-radius:6px;background:var(--karmazyn);color:#fff;cursor:pointer}
+.btn.jasny{background:var(--pergamin-c);color:var(--atrament)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--granat);outline-offset:2px}
+.odp{display:grid;gap:8px;margin:10px 0}
+.odp button{font:inherit;font-size:clamp(14px,1.7vw,17px);text-align:left;min-height:44px;padding:8px 12px;background:#fbf5e4;color:var(--atrament);border:2px solid #b99d68;border-radius:6px;cursor:pointer}
+.odp button.zle{border-color:var(--zle);background:#f6dcd4}
+.odp button.dobrze{border-color:var(--dobrze);background:#e3efd6;font-weight:700}
+.fb{min-height:1.5em}.fb.ok{color:var(--dobrze)}.fb.nie{color:var(--zle)}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:6px;margin:10px 0}
+.lista button{font:inherit;font-size:15px;text-align:left;min-height:44px;padding:6px 10px;border:2px solid var(--atrament);border-radius:6px;background:#fbf5e4;color:var(--atrament);cursor:pointer}
+.lista button b{color:var(--karmazyn)}
+.lista button:disabled{opacity:.5;cursor:not-allowed}
+.lista button.gotowa{background:#e3efd6}
+.sylaba-duza{font-family:var(--f-tytul);font-size:clamp(36px,6vw,64px);color:var(--karmazyn);text-align:center;letter-spacing:.08em;margin:.1em 0}
+.klocki{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.klocki button{font-family:var(--f-tytul);font-size:22px;font-weight:700;min-width:70px;min-height:52px;border:2px solid var(--atrament);border-radius:6px;background:var(--zloto);color:var(--atrament);cursor:pointer;text-transform:uppercase}
+.klocki button:disabled{opacity:.3}
+.ulozone{min-height:56px;border:2px dashed #8a7350;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-tytul);font-size:clamp(22px,3.4vw,32px);letter-spacing:.06em;color:var(--karmazyn);text-transform:uppercase}
+.dotyk{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:2%;pointer-events:none}
+.dotyk div{display:flex;gap:12px}
+.dotyk button{pointer-events:auto;width:clamp(52px,11vw,76px);height:clamp(52px,11vw,76px);border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(43,29,20,.45);color:#fff;font-size:26px;touch-action:none}
+.menu-btn{position:absolute;right:1%;top:11%;font:700 13px var(--f-tekst);min-height:32px;padding:4px 10px;border:2px solid var(--atrament);border-radius:5px;background:rgba(243,231,201,.9);cursor:pointer}
+@media (pointer:coarse){.dotyk{display:flex}}
+.obroc{display:none;margin:8px 0 0;font-style:italic}
+@media (pointer:coarse) and (orientation:portrait){.obroc{display:block}}
+/* Telefon w poziomie: scena na cały ekran, bez nagłówka i opisu */
+@media (orientation:landscape) and (max-height:520px){
+  .strona{padding:0}.rama{border:0;outline:0;padding:0}h1,.opis{display:none}
+  .scena{width:min(100vw,calc((100vh - 64px)*16/9));margin:0 auto;border:0}.pasek{min-height:60px;max-height:64px;overflow:auto}}
+.opis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 24px;margin-top:12px;font-size:15px}
+.opis p{margin:.3em 0}
+kbd{font:700 13px var(--f-tekst);border:1px solid var(--atrament);border-bottom-width:2px;border-radius:3px;padding:0 5px;background:#fbf5e4}
+</style>
+</head>
+<body>
+<div class="strona"><div class="rama">
+  <h1>Misja: Sarmacja <small>Wyprawa pod Wiedeń – wersja platformowa</small></h1>
+  <div class="scena" id="scena"><div class="plansza">
+    <canvas id="ekran" width="960" height="540" aria-label="Plansza gry"></canvas>
+    <button class="menu-btn" id="menuBtn" type="button">Menu</button>
+    <div class="dotyk" id="dotyk">
+      <div><button type="button" data-k="lewo" aria-label="W lewo">&#9664;</button><button type="button" data-k="prawo" aria-label="W prawo">&#9654;</button></div>
+      <div><button type="button" data-k="skok" aria-label="Skok">&#9650;</button></div>
+    </div>
+    <div class="nakladka" id="nakladka"><div class="karta" id="karta"><p>Wczytywanie…</p></div></div>
+  </div>
+  <!-- Pasek komunikatów pod planszą: tablice, komentarze, polecenie (nie zasłania gry) -->
+  <div class="pasek cichy" id="pasek" aria-live="polite"></div></div>
+  <p class="obroc">Na telefonie obróć ekran poziomo: plansza będzie większa.</p>
+  <div class="opis">
+    <p><b>Sterowanie:</b> <kbd>←</kbd> <kbd>→</kbd> albo <kbd>A</kbd> <kbd>D</kbd> – ruch, <kbd>↑</kbd> <kbd>W</kbd> lub <kbd>spacja</kbd> – skok (przytrzymaj, żeby skoczyć wyżej), <kbd>Esc</kbd> – menu. Na telefonie i tablecie przyciski są na planszy.</p>
+    <p><b>Zasady:</b> stań przy rzeczy i zdecyduj: klawisz <kbd>E</kbd> (albo przycisk pod planszą) bierze ją albo zgłasza. Serca tracisz tylko za pomyłki w wiedzy; po upadku wracasz do flagi. Wskocz gęsi na grzbiet, żeby ją spłoszyć. Przy każdej bramie czeka pytanie, a za nią sylaba hasła.</p>
+  </div>
+</div></div>
+<!-- Treść edukacyjna: ten sam plik co w grze głównej -->
+<script src="../js/tresc/bramy.js"></script>
+<script src="gra.js"></script>
+</body>
+</html>
